@@ -1,0 +1,274 @@
+
+## 1. Structure complète de la base de données
+
+```sql
+-- Création de la base de données
+CREATE DATABASE IF NOT EXISTS `erbec_2026` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `erbec_2026`;
+
+-- ============================================
+-- TABLE : users
+-- ============================================
+CREATE TABLE `users` (
+    `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name` varchar(255) NOT NULL,
+    `email` varchar(255) NOT NULL UNIQUE,
+    `email_verified_at` timestamp NULL DEFAULT NULL,
+    `password` varchar(255) NOT NULL,
+    `remember_token` varchar(100) DEFAULT NULL,
+    `current_team_id` bigint(20) UNSIGNED DEFAULT NULL,
+    `profile_photo_path` varchar(2048) DEFAULT NULL,
+    `role_id` int(11) NULL,
+    `company_name` varchar(255) NULL,
+    `phone` varchar(255) NULL,
+    `address` text NULL,
+    `cv_path` varchar(255) NULL,
+    `status` varchar(50) DEFAULT 'active',
+    `created_at` timestamp NULL DEFAULT NULL,
+    `updated_at` timestamp NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : roles
+-- ============================================
+CREATE TABLE `roles` (
+    `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name` varchar(255) NOT NULL UNIQUE,
+    `guard_name` varchar(255) DEFAULT 'web',
+    `created_at` timestamp NULL DEFAULT NULL,
+    `updated_at` timestamp NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : model_has_roles (Spatie Permission)
+-- ============================================
+CREATE TABLE `model_has_roles` (
+    `role_id` bigint(20) UNSIGNED NOT NULL,
+    `model_type` varchar(255) NOT NULL,
+    `model_id` bigint(20) UNSIGNED NOT NULL,
+    PRIMARY KEY (`role_id`, `model_id`, `model_type`),
+    KEY `model_has_roles_model_id_model_type_index` (`model_id`, `model_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : job_offers
+-- ============================================
+CREATE TABLE `job_offers` (
+    `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `recruiter_id` bigint(20) UNSIGNED NOT NULL,
+    `title` varchar(255) NOT NULL,
+    `description` text NOT NULL,
+    `location` varchar(255) NOT NULL,
+    `contract_type` enum('CDI','CDD','Stage','Alternance','Freelance') NOT NULL,
+    `salary_min` decimal(10,2) NULL,
+    `salary_max` decimal(10,2) NULL,
+    `expiry_date` date NOT NULL,
+    `is_active` tinyint(1) NOT NULL DEFAULT '1',
+    `views_count` int(11) NOT NULL DEFAULT '0',
+    `created_at` timestamp NULL DEFAULT NULL,
+    `updated_at` timestamp NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : applications (Candidatures)
+-- ============================================
+CREATE TABLE `applications` (
+    `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `candidate_id` bigint(20) UNSIGNED NOT NULL,
+    `job_offer_id` bigint(20) UNSIGNED NOT NULL,
+    `status` enum('reçue','en_cours','entretien','acceptée','refusée') NOT NULL DEFAULT 'reçue',
+    `cover_letter` text NULL,
+    `resume_path` varchar(255) NOT NULL,
+    `interview_date` timestamp NULL DEFAULT NULL,
+    `interview_notes` text NULL,
+    `recruiter_comments` text NULL,
+    `created_at` timestamp NULL DEFAULT NULL,
+    `updated_at` timestamp NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : notifications
+-- ============================================
+CREATE TABLE `notifications` (
+    `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id` bigint(20) UNSIGNED NOT NULL,
+    `title` varchar(255) NOT NULL,
+    `message` text NOT NULL,
+    `type` varchar(255) NOT NULL,
+    `is_read` tinyint(1) NOT NULL DEFAULT '0',
+    `data` json NULL,
+    `created_at` timestamp NULL DEFAULT NULL,
+    `updated_at` timestamp NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : sessions
+-- ============================================
+CREATE TABLE `sessions` (
+    `id` varchar(255) NOT NULL,
+    `user_id` bigint(20) UNSIGNED DEFAULT NULL,
+    `ip_address` varchar(45) DEFAULT NULL,
+    `user_agent` text DEFAULT NULL,
+    `payload` longtext NOT NULL,
+    `last_activity` int(11) NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : cache
+-- ============================================
+CREATE TABLE `cache` (
+    `key` varchar(255) NOT NULL,
+    `value` mediumtext NOT NULL,
+    `expiration` int(11) NOT NULL,
+    PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : jobs
+-- ============================================
+CREATE TABLE `jobs` (
+    `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `queue` varchar(255) NOT NULL,
+    `payload` longtext NOT NULL,
+    `attempts` tinyint(3) UNSIGNED NOT NULL,
+    `reserved_at` int(10) UNSIGNED DEFAULT NULL,
+    `available_at` int(10) UNSIGNED NOT NULL,
+    `created_at` int(10) UNSIGNED NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : migrations
+-- ============================================
+CREATE TABLE `migrations` (
+    `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `migration` varchar(255) NOT NULL,
+    `batch` int(11) NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : password_reset_tokens
+-- ============================================
+CREATE TABLE `password_reset_tokens` (
+    `email` varchar(255) NOT NULL,
+    `token` varchar(255) NOT NULL,
+    `created_at` timestamp NULL DEFAULT NULL,
+    PRIMARY KEY (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- TABLE : personal_access_tokens
+-- ============================================
+CREATE TABLE `personal_access_tokens` (
+    `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+    `tokenable_type` varchar(255) NOT NULL,
+    `tokenable_id` bigint(20) UNSIGNED NOT NULL,
+    `name` varchar(255) NOT NULL,
+    `token` varchar(64) NOT NULL UNIQUE,
+    `abilities` text NULL,
+    `last_used_at` timestamp NULL DEFAULT NULL,
+    `expires_at` timestamp NULL DEFAULT NULL,
+    `created_at` timestamp NULL DEFAULT NULL,
+    `updated_at` timestamp NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+```
+
+## 2. Données initiales
+
+```sql
+-- ============================================
+-- Insérer les rôles
+-- ============================================
+INSERT INTO `roles` (`name`, `guard_name`, `created_at`, `updated_at`) VALUES
+('admin', 'web', NOW(), NOW()),
+('recruteur', 'web', NOW(), NOW()),
+('candidat', 'web', NOW(), NOW());
+
+-- ============================================
+-- Insérer les utilisateurs
+-- ============================================
+INSERT INTO `users` (`id`, `name`, `email`, `password`, `role_id`, `email_verified_at`, `created_at`, `updated_at`) VALUES
+(1, 'Administrateur', 'admin@erbec-trans.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, NOW(), NOW(), NOW()),
+(2, 'Recruteur Test', 'recruteur@erbec-trans.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 2, NOW(), NOW(), NOW()),
+(3, 'Candidat Test', 'candidat@erbec-trans.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 3, NOW(), NOW(), NOW()),
+(4, 'Benaja Rosalie', 'benaja@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 3, NOW(), NOW(), NOW()),
+(5, 'Hadassa kahenga', 'hadassa@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 3, NOW(), NOW(), NOW()),
+(6, 'Chris Kabengele', 'chris@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 3, NOW(), NOW(), NOW()),
+(7, 'prunelle Tshama', 'prunelle@gmail.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 3, NOW(), NOW(), NOW());
+
+-- ============================================
+-- Insérer les relations rôle-utilisateur
+-- ============================================
+INSERT INTO `model_has_roles` (`role_id`, `model_id`, `model_type`) VALUES
+(1, 1, 'App\\Models\\User'),
+(2, 2, 'App\\Models\\User'),
+(3, 3, 'App\\Models\\User'),
+(3, 4, 'App\\Models\\User'),
+(3, 5, 'App\\Models\\User'),
+(3, 6, 'App\\Models\\User'),
+(3, 7, 'App\\Models\\User');
+
+-- ============================================
+-- Insérer les offres d'emploi
+-- ============================================
+INSERT INTO `job_offers` (`recruiter_id`, `title`, `description`, `location`, `contract_type`, `salary_min`, `salary_max`, `expiry_date`, `is_active`, `views_count`, `created_at`, `updated_at`) VALUES
+(2, 'Chauffeur Poids Lourd', 'Nous recherchons un chauffeur poids lourd expérimenté pour des trajets nationaux. Permis EC obligatoire, 3 ans d\'expérience minimum.', 'Lubumbashi', 'CDI', 150000.00, 250000.00, DATE_ADD(NOW(), INTERVAL 30 DAY), 1, 0, NOW(), NOW()),
+(2, 'Magasinier', 'Gestion des stocks, réception et expédition des marchandises. Expérience en logistique requise.', 'Lubumbashi', 'CDI', 100000.00, 150000.00, DATE_ADD(NOW(), INTERVAL 30 DAY), 1, 0, NOW(), NOW()),
+(2, 'Coordinateur Transport', 'Planification et suivi des tournées, gestion des chauffeurs. Bac+3 en transport/logistique.', 'Lubumbashi', 'CDI', 200000.00, 300000.00, DATE_ADD(NOW(), INTERVAL 45 DAY), 1, 0, NOW(), NOW()),
+(2, 'Stagiaire Logistique', 'Stage de 6 mois en logistique et transport. Étudiant en BTS/ Licence transport.', 'Lubumbashi', 'Stage', 50000.00, 70000.00, DATE_ADD(NOW(), INTERVAL 60 DAY), 1, 0, NOW(), NOW()),
+(2, 'Chauffeur Livreur', 'Livreur pour tournées locales. Permis B exigé, connaissance de Lubumbashi requise.', 'Lubumbashi', 'CDD', 80000.00, 120000.00, DATE_ADD(NOW(), INTERVAL 20 DAY), 1, 0, NOW(), NOW());
+```
+
+## 3. Clés étrangères
+
+```sql
+-- ============================================
+-- Ajouter les clés étrangères
+-- ============================================
+
+-- model_has_roles
+ALTER TABLE `model_has_roles` 
+ADD CONSTRAINT `model_has_roles_role_id_foreign` 
+FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE CASCADE;
+
+-- job_offers
+ALTER TABLE `job_offers` 
+ADD CONSTRAINT `job_offers_recruiter_id_foreign` 
+FOREIGN KEY (`recruiter_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+-- applications
+ALTER TABLE `applications` 
+ADD CONSTRAINT `applications_candidate_id_foreign` 
+FOREIGN KEY (`candidate_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+ADD CONSTRAINT `applications_job_offer_id_foreign` 
+FOREIGN KEY (`job_offer_id`) REFERENCES `job_offers` (`id`) ON DELETE CASCADE;
+
+-- notifications
+ALTER TABLE `notifications` 
+ADD CONSTRAINT `notifications_user_id_foreign` 
+FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+-- sessions
+ALTER TABLE `sessions` 
+ADD CONSTRAINT `sessions_user_id_foreign` 
+FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+```
+
+## 4. Script complet à exécuter en une fois
+
+```sql
+-- Supprimer la base si elle existe
+DROP DATABASE IF EXISTS `erbec_2026`;
+
+-- Créer la base
+CREATE DATABASE `erbec_2026` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `erbec_2026`;
+
